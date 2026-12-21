@@ -16,8 +16,8 @@
 
     <div class="main-content">
         <div class="admin-nav">
-            <a href="../index.html" class="nav-home">&larr; Portal Home</a>
-            <a href="Dashboard.html" class="active">Dashboard</a>
+            <a href="../../index.html" class="nav-home">&larr; Portal Home</a>
+            <a href="Dashboard.php" class="active">Dashboard</a>
             <a href="BusManagement.html">Bus Fleet</a>
             <a href="RouteSchedule.html">Routes &amp; Schedules</a>
             <a href="BookingManagement.html">Bookings</a>
@@ -38,7 +38,7 @@
                 <p>Passenger Bookings</p>
             </div>
             <div class="stat-box">
-                <h2 id="totalUsersCount">9</h2>
+                <h2 id="totalUsersCount"><?php echo $totalUsers; ?></h2>
                 <p>Authorized Users</p>
             </div>
         </div>
