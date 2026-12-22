@@ -1,3 +1,13 @@
+<?php
+session_start();
+if (!isset($_SESSION["user_id"])) {
+    header("Location: CustomerLogin.php");
+    exit();
+}
+require_once __DIR__ . "/../../Model/db.php";
+$db = new Database();
+$user = $db->getUserById($_SESSION["user_id"]);
+?>
 <!DOCTYPE html>
 <html lang="en-US">
 <head>
@@ -9,44 +19,44 @@
 </head>
 <body>
     <div class="brand-hero">
-        <img src="../Images/logo.jpg" id="logo" alt="Bus Management Logo">
+        <img src="../../Images/logo.jpg" id="logo" alt="Bus Management Logo">
         <h1>Bus Management System</h1>
         <p>Manage Account Details</p>
     </div>
 
     <div class="main-content">
         <div class="admin-nav">
-            <a href="CustomerRegistration.html">Registration</a>
-            <a href="CustomerDashboard.html">Dashboard</a>
-            <a href="CustomerBookTicket.html">Book Ticket</a>
-            <a href="CustomerTickets.html">My Tickets</a>
-            <a href="CustomerProfile.html" class="active">Profile</a>
-            <a href="CustomerSupport.html">Support</a>
-            <a href="../index.html" class="nav-home">← Portal Home</a>
+            <a href="CustomerRegistration.php">Registration</a>
+            <a href="CustomerDashboard.php">Dashboard</a>
+            <a href="CustomerBookTicket.php">Book Ticket</a>
+            <a href="CustomerTickets.php">My Tickets</a>
+            <a href="CustomerProfile.php" class="active">Profile</a>
+            <a href="CustomerSupport.php">Support</a>
+            <a href="../../Controller/LogoutController.php" class="nav-home">Logout</a>
         </div>
 
         <fieldset>
             <legend>Account Information</legend>
             <table class="form-layout">
                 <tr><td>Full Name:</td><td>
-                    <span id="NameView">Charlie Davis</span>
+                    <span id="NameView"><?php echo htmlspecialchars($user["name"] ?? ""); ?></span>
                     <input type="text" id="ProfileName" style="display:none;">
                     <p class="input-error" id="ProfileNameError"></p>
                 </td></tr>
                 <tr><td>Email Address:</td><td>
-                    <span id="EmailView">charlie.davis@example.com</span>
+                    <span id="EmailView"><?php echo htmlspecialchars($user["email"] ?? ""); ?></span>
                     <input type="email" id="ProfileEmail" style="display:none;">
                     <p class="input-error" id="ProfileEmailError"></p>
                 </td></tr>
                 <tr><td>Mobile Number:</td><td>
-                    <span id="PhoneView">01712345678</span>
+                    <span id="PhoneView"><?php echo htmlspecialchars($user["phone"] ?? ""); ?></span>
                     <input type="text" id="ProfilePhone" style="display:none;">
                     <p class="input-error" id="ProfilePhoneError"></p>
                 </td></tr>
-                <tr><td>Date of Birth:</td><td>1995-05-15</td></tr>
-                <tr><td>NID Number:</td><td>1234567890</td></tr>
+                <tr><td>Date of Birth:</td><td><?php echo htmlspecialchars($user["dob"] ?? "-"); ?></td></tr>
+                <tr><td>NID Number:</td><td><?php echo htmlspecialchars($user["nid"] ?? "-"); ?></td></tr>
                 <tr><td>Present Address:</td><td>
-                    <span id="AddressView">House 12, Road 5, Dhanmondi, Dhaka</span>
+                    <span id="AddressView"><?php echo htmlspecialchars($user["address"] ?? "-"); ?></span>
                     <input type="text" id="ProfileAddress" style="display:none;">
                     <p class="input-error" id="ProfileAddressError"></p>
                 </td></tr>
@@ -59,7 +69,7 @@
                 <tr><td>Current Tier:</td><td><strong>Gold Member</strong></td></tr>
                 <tr><td>Reward Points:</td><td>2,450 Points</td></tr>
                 <tr><td>Total Trips Taken:</td><td>15</td></tr>
-                <tr><td>Member Since:</td><td>January 2023</td></tr>
+                <tr><td>Member Since:</td><td><?php echo date("F Y", strtotime($user["created_at"] ?? "now")); ?></td></tr>
             </table>
             <p id="ProfileResult"></p>
             <div class="form-buttons">

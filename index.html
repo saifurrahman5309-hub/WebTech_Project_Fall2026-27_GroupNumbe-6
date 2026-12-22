@@ -3,9 +3,28 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="Design/Style.css">
-    <script src="JS/Index.js" defer></script>
+    <link rel="stylesheet" href="View/Design/Style.css">
+    <script src="View/JS/Index.js" defer></script>
     <title>Bus Management System</title>
+    <style>
+        /* Guaranteed Orange Highlight for Customer Portal */
+        .portal-card.customer-portal {
+            border-top: 4px solid #e67e22 !important;
+            border-color: #f5cba7 !important;
+            border-top-color: #e67e22 !important;
+            background-color: #fff8f0 !important;
+        }
+        .portal-card.customer-portal .btn-portal {
+            background-color: #e67e22 !important;
+            color: #ffffff !important;
+        }
+        .portal-card.customer-portal .btn-portal:hover {
+            background-color: #d35400 !important;
+        }
+        .portal-card.customer-portal .portal-tag {
+            color: #d35400 !important;
+        }
+    </style>
 </head>
 <body>
     <div class="brand-hero">
@@ -18,20 +37,23 @@
         <h2 class="portal-section-title">Select User Portal to Access</h2>
 
         <div class="portal-grid">
-            <div class="portal-card admin-portal">
+            <!-- Admin Panel (Normal Slate) -->
+            <div class="portal-card">
                 <span class="portal-tag">System Control</span>
                 <h3>Admin Panel</h3>
                 <p>Manage fleet buses, routes, schedules, passenger tickets and system user accounts.</p>
                 <button type="button" class="btn-portal" onclick="goToUser('admin')">Access Admin Panel &rarr;</button>
             </div>
 
-            <div class="portal-card">
+            <!-- Customer Portal (Orange Highlight) -->
+            <div class="portal-card customer-portal">
                 <span class="portal-tag">Passenger Services</span>
-                <h3>Customer Portal</h3>
+                <h3>Customer Panel</h3>
                 <p>Search available inter-district routes, check live seat layouts and purchase tickets online.</p>
-                <button type="button" class="btn-portal" onclick="goToUser('customer')">Enter Customer Portal</button>
+                <button type="button" class="btn-portal" onclick="goToUser('customer')">Access Customer Panel &rarr;</button>
             </div>
 
+            <!-- Ticket Checker -->
             <div class="portal-card">
                 <span class="portal-tag">Terminal Operations</span>
                 <h3>Ticket Checker</h3>
@@ -39,6 +61,7 @@
                 <button type="button" class="btn-portal" onclick="goToUser('ticket checker')">Ticket Checker Portal</button>
             </div>
 
+            <!-- Supervisor Portal -->
             <div class="portal-card">
                 <span class="portal-tag">Fleet Oversight</span>
                 <h3>Supervisor Portal</h3>
