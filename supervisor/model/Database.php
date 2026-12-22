@@ -1,136 +1,4 @@
 <?php
-// Database model for LoginController.php / RegistrationController.php.
-// Expected schema (create once in phpMyAdmin):
-//   CREATE DATABASE group6_db;
-//   USE group6_db;
-//   CREATE TABLE users (
-//       id INT AUTO_INCREMENT PRIMARY KEY,
-//       name VARCHAR(50) NOT NULL,
-//       phone VARCHAR(20) NOT NULL,
-//       email VARCHAR(100) NOT NULL UNIQUE,
-//       username VARCHAR(20) NOT NULL UNIQUE,
-//       password VARCHAR(255) NOT NULL
-//   );
-//   CREATE TABLE buses (
-//       id INT AUTO_INCREMENT PRIMARY KEY,
-//       bus_id VARCHAR(20) NOT NULL UNIQUE,
-//       bus_number VARCHAR(50) NOT NULL UNIQUE,
-//       bus_type VARCHAR(50) NOT NULL,
-//       capacity INT NOT NULL,
-//       status VARCHAR(20) NOT NULL,
-//       fitness TINYINT(1) NOT NULL DEFAULT 0
-//   );
-//   CREATE TABLE routes (
-//       id INT AUTO_INCREMENT PRIMARY KEY,
-//       trip_id VARCHAR(20) NOT NULL UNIQUE,
-//       start_location VARCHAR(50) NOT NULL,
-//       destination VARCHAR(50) NOT NULL,
-//       bus_select VARCHAR(100) NOT NULL,
-//       driver_name VARCHAR(100) NOT NULL,
-//       departure_time VARCHAR(10) NOT NULL,
-//       ticket_price INT NOT NULL,
-//       bus_id INT NULL,
-//       CONSTRAINT fk_routes_bus FOREIGN KEY (bus_id) REFERENCES buses(id) ON DELETE SET NULL
-//   );
-//   CREATE TABLE bookings (
-//       id INT AUTO_INCREMENT PRIMARY KEY,
-//       booking_id VARCHAR(20) NOT NULL UNIQUE,
-//       passenger_name VARCHAR(100) NOT NULL,
-//       passenger_phone VARCHAR(20) NOT NULL,
-//       route_select VARCHAR(100) NOT NULL,
-//       seat_number VARCHAR(10) NOT NULL,
-//       fare INT NOT NULL,
-//       booking_status VARCHAR(20) NOT NULL,
-//       route_id INT NULL,
-//       CONSTRAINT fk_bookings_route FOREIGN KEY (route_id) REFERENCES routes(id) ON DELETE SET NULL
-//   );
-//   CREATE TABLE staff (
-//       id INT AUTO_INCREMENT PRIMARY KEY,
-//       user_code VARCHAR(20) NOT NULL UNIQUE,
-//       name VARCHAR(100) NOT NULL,
-//       email VARCHAR(100) NOT NULL UNIQUE,
-//       role VARCHAR(50) NOT NULL,
-//       status VARCHAR(20) NOT NULL
-//   );
-// ===== ADMIN MEMBER (above sections: users, buses, routes, bookings, staff) =====
-//
-// ===== CUSTOMER MEMBER (tables added to group6_db) =====
-//   users_role_extension: ALTER TABLE users ADD role VARCHAR(20) NULL,
-//       gender VARCHAR(20) NULL, dob DATE NULL, nid VARCHAR(30) NULL, address TEXT NULL;
-//   buses_customer_extension: ALTER TABLE buses ADD bus_name VARCHAR(50) NULL,
-//       coach_type VARCHAR(50) NULL, total_seats INT NULL;
-//   CREATE TABLE schedules (
-//       id INT AUTO_INCREMENT PRIMARY KEY, bus_id INT NULL,
-//       from_city VARCHAR(50) NOT NULL, to_city VARCHAR(50) NOT NULL,
-//       travel_date DATE NOT NULL, departure_time VARCHAR(10) NOT NULL, fare DECIMAL(10,2) NOT NULL,
-//       FOREIGN KEY (bus_id) REFERENCES buses(id) ON DELETE SET NULL
-//   );
-//   CREATE TABLE tickets (
-//       id INT AUTO_INCREMENT PRIMARY KEY, ticket_no VARCHAR(20) NOT NULL UNIQUE,
-//       customer_id INT NOT NULL, schedule_id INT NOT NULL,
-//       seat_no VARCHAR(10) NOT NULL, fare DECIMAL(10,2) NOT NULL,
-//       status VARCHAR(20) NOT NULL DEFAULT 'Confirmed', booked_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-//       FOREIGN KEY (customer_id) REFERENCES users(id) ON DELETE CASCADE,
-//       FOREIGN KEY (schedule_id) REFERENCES schedules(id) ON DELETE CASCADE
-//   );
-//   CREATE TABLE support_messages (
-//       id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(100) NOT NULL,
-//       email VARCHAR(100) NOT NULL, issue_type VARCHAR(50) NOT NULL, message TEXT NOT NULL
-//   );
-//
-// ===== SUPERVISOR MEMBER (tables added to group6_db; buses renamed sup_buses) =====
-//   CREATE TABLE supervisors (
-//       id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(100) NOT NULL,
-//       email VARCHAR(190) UNIQUE NOT NULL, phone VARCHAR(20) NOT NULL,
-//       username VARCHAR(50) UNIQUE NOT NULL, password_hash VARCHAR(255) NOT NULL
-//   );
-//   CREATE TABLE sup_buses (
-//       id VARCHAR(80) PRIMARY KEY, number VARCHAR(500) NOT NULL UNIQUE,
-//       type VARCHAR(500) NOT NULL, status VARCHAR(500) NOT NULL
-//   );
-//   CREATE TABLE trips (
-//       id VARCHAR(80) PRIMARY KEY, route VARCHAR(500) NOT NULL, bus VARCHAR(500) NULL,
-//       departure VARCHAR(500) NOT NULL, status VARCHAR(500) NOT NULL,
-//       FOREIGN KEY (bus) REFERENCES sup_buses(number) ON DELETE SET NULL
-//   );
-//   CREATE TABLE ticketCheckers (
-//       id VARCHAR(80) PRIMARY KEY, name VARCHAR(500) NOT NULL,
-//       phone VARCHAR(500) NOT NULL, assigned VARCHAR(500) NOT NULL
-//   );
-//   CREATE TABLE complaints (
-//       id VARCHAR(80) PRIMARY KEY, customer VARCHAR(500) NOT NULL,
-//       subject VARCHAR(500) NOT NULL, date VARCHAR(500) NOT NULL, status VARCHAR(500) NOT NULL
-//   );
-//   CREATE TABLE maintenanceRequests (
-//       id VARCHAR(80) PRIMARY KEY, bus VARCHAR(500) NULL,
-//       issue VARCHAR(500) NOT NULL, status VARCHAR(500) NOT NULL,
-//       FOREIGN KEY (bus) REFERENCES sup_buses(number) ON DELETE SET NULL
-//   );
-//
-// ===== TICKET CHECKER MEMBER (tables added to group6_db; schedules/bookings renamed) =====
-//   CREATE TABLE agents (
-//       id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(100) NOT NULL,
-//       email VARCHAR(150) NOT NULL UNIQUE, phone VARCHAR(30) NOT NULL,
-//       username VARCHAR(60) NOT NULL UNIQUE, password VARCHAR(255) NOT NULL,
-//       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-//   );
-//   CREATE TABLE agent_schedules (
-//       id INT AUTO_INCREMENT PRIMARY KEY, bus_number VARCHAR(30) NOT NULL UNIQUE,
-//       route_from VARCHAR(80) NOT NULL, route_to VARCHAR(80) NOT NULL,
-//       departure_time VARCHAR(20) NOT NULL, total_seats INT NOT NULL DEFAULT 40,
-//       available_seats INT NOT NULL DEFAULT 40, fare DECIMAL(10,2) NOT NULL
-//   );
-//   CREATE TABLE agent_bookings (
-//       id INT AUTO_INCREMENT PRIMARY KEY, ticket_code VARCHAR(30) NOT NULL UNIQUE,
-//       passenger_name VARCHAR(100) NOT NULL, passenger_phone VARCHAR(30) NOT NULL,
-//       bus_number VARCHAR(30) NULL, route VARCHAR(160) NOT NULL,
-//       seat_number VARCHAR(20) NOT NULL, travel_date DATE NOT NULL,
-//       fare DECIMAL(10,2) NOT NULL,
-//       status ENUM('Confirmed', 'Verified', 'Cancelled') DEFAULT 'Confirmed',
-//       agent_id INT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-//       FOREIGN KEY (agent_id) REFERENCES agents(id) ON DELETE SET NULL,
-//       FOREIGN KEY (bus_number) REFERENCES agent_schedules(bus_number) ON DELETE SET NULL
-//   );
 class Database {
     private $host = "localhost";
     private $user = "root";
@@ -138,6 +6,8 @@ class Database {
     private $dbname = "group6_db";
 
     private $conn;
+
+    // ===== ADMIN MEMBER =====
     public function __construct()
     {
         $this->conn = new mysqli($this->host, $this->user, $this->pass, $this->dbname);
@@ -506,9 +376,6 @@ class Database {
     }
 
 // ===== CUSTOMER MEMBER =====
-// Tables: users (role/gender/dob/nid/address added), schedules (FK bus_id -> buses.id),
-//         tickets (FK customer_id -> users.id, FK schedule_id -> schedules.id), support_messages.
-// userExist() above (admin section) is shared with the customer module (same users table check).
 public function customerCreateUser($name, $phone, $email, $username, $password, $gender = null, $dob = null, $nid = null, $address = null) {
         $hashpassword = password_hash($password, PASSWORD_DEFAULT);
         $role = "customer";
@@ -681,9 +548,6 @@ public function getUserById($id) {
     }
 
 // ===== SUPERVISOR MEMBER =====
-// Tables: supervisors, sup_buses (renamed from buses to avoid clash with admin buses),
-//         trips (FK bus -> sup_buses.number), ticketCheckers, complaints,
-//         maintenanceRequests (FK bus -> sup_buses.number).
 public function connection() { return $this->conn; }
     public function supervisorUserExist($username, $email) {
         $stmt = $this->conn->prepare('SELECT id FROM supervisors WHERE username=? OR email=?');
@@ -728,8 +592,6 @@ public function connection() { return $this->conn; }
 
 
 // ===== TICKET CHECKER MEMBER =====
-// Tables: agents, agent_schedules (renamed from schedules), agent_bookings
-//         (renamed from bookings; FK agent_id -> agents.id, FK bus_number -> agent_schedules.bus_number).
     public function ticketConnection()
     {
         return $this->conn;
