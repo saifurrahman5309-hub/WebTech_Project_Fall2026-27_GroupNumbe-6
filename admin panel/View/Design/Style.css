@@ -76,6 +76,13 @@ h1 {
     background-color: #16a085;
 }
 
+.admin-nav a.nav-logout {
+    float: right;
+    background-color: #c0392b;
+    margin-left: 6px;
+    margin-right: 8px;
+}
+
 /* Portal Grid (index.php) */
 .portal-section-title {
     text-align: center;

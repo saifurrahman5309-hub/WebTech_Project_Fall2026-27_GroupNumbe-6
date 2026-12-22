@@ -30,7 +30,8 @@ $totalBookings = $db->countRows("bookings");
 
     <div class="main-content">
         <div class="admin-nav">
-            <a href="Logout.php" class="nav-home">Logout</a>
+            <a href="../../../index.php" class="nav-home">&larr; Portal Home</a>
+            <a href="Logout.php" class="nav-logout">Logout</a>
             <a href="Dashboard.php" class="active">Dashboard</a>
             <a href="BusManagement.php">Bus Fleet</a>
             <a href="RouteSchedule.php">Routes &amp; Schedules</a>
