@@ -57,9 +57,6 @@ require_once __DIR__ . "/../../Controller/LoginController.php";
                 </form>
 
                 <p class="auth-switch">Don't have an account <a href="Registration.php">Register</a></p>
-                <p class="auth-switch">
-                    <a class="portal-home-link" href="../../../index.php">&larr; Back to Portal Home</a>
-                </p>
             </div>
         </div>
 
