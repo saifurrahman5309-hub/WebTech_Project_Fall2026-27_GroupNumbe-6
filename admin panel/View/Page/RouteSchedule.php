@@ -60,7 +60,7 @@ require_once __DIR__ . "/../../Controller/RouteController.php";
                             <select name="busSelect" id="busSelect" class="form-control">
                                 <option value="">Select Assigned Bus</option>
                                 <?php foreach ($buses as $busOpt) { $optVal = $busOpt["bus_number"] . " (" . $busOpt["bus_type"] . ")"; ?>
-                                <option value="<?php echo htmlspecialchars($optVal); ?>" <?php if ($BusSelect == $optVal) echo "selected"; ?>><?php echo htmlspecialchars($optVal); ?></option>
+                                <option value="<?php echo $busOpt["id"]; ?>" <?php if ($BusId == $busOpt["id"]) echo "selected"; ?>><?php echo htmlspecialchars($optVal); ?></option>
                                 <?php } ?>
                             </select>
                             <p id="BusSelectError" class="input-error"><?php echo $BusSelectError; ?></p>

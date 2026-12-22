@@ -115,6 +115,7 @@ function validatePrice($Price)
 $EditId = 0;
 $TripId = $StartLocation = $Destination = $BusSelect = $DriverName = $DepartureTime = "";
 $TicketPrice = "";
+$BusId = "";
 $ScheduleConfirm = false;
 $TripIdError = $StartError = $DestError = $BusSelectError = $DriverError = $DepartureError = $PriceError = $ConfirmError = "";
 $Message = "";
@@ -138,6 +139,7 @@ if (isset($_GET["edit"]))
                 $StartLocation = $row["start_location"];
                 $Destination = $row["destination"];
                 $BusSelect = $row["bus_select"];
+                $BusId = $row["bus_id"] ?? "";
                 $DriverName = $row["driver_name"];
                 $DepartureTime = $row["departure_time"];
                 $TicketPrice = $row["ticket_price"];
@@ -150,7 +152,7 @@ if (($_SERVER["REQUEST_METHOD"] ?? "") == "POST")
         $TripId = trim($_POST["tripId"] ?? "");
         $StartLocation = trim($_POST["startLocation"] ?? "");
         $Destination = trim($_POST["destination"] ?? "");
-        $BusSelect = trim($_POST["busSelect"] ?? "");
+        $BusId = trim($_POST["busSelect"] ?? "");
         $DriverName = trim($_POST["driverName"] ?? "");
         $DepartureTime = trim($_POST["departureTime"] ?? "");
         $TicketPrice = trim($_POST["ticketPrice"] ?? "");
@@ -159,7 +161,7 @@ if (($_SERVER["REQUEST_METHOD"] ?? "") == "POST")
         $TripIdError = validateTripId($TripId);
         $StartError = validateStart($StartLocation);
         $DestError = validateDest($Destination, $StartLocation);
-        $BusSelectError = validateBusSelect($BusSelect);
+        $BusSelectError = validateBusSelect($BusId);
         $DriverError = validateDriver($DriverName);
         $DepartureError = validateDeparture($DepartureTime);
         $PriceError = validatePrice($TicketPrice);
@@ -168,19 +170,26 @@ if (($_SERVER["REQUEST_METHOD"] ?? "") == "POST")
         if ($TripIdError == "" && $StartError == "" && $DestError == "" && $BusSelectError == "" && $DriverError == "" && $DepartureError == "" && $PriceError == "" && $ConfirmError == "")
             {
                 $db = $db ?? new Database();
-                if ($db->routeExist($TripId, $EditId))
+                $busRow = $db->getBus((int)$BusId);
+                if (!$busRow)
+                    {
+                        $BusSelectError = "Select an assigned bus";
+                    }
+                else if ($db->routeExist($TripId, $EditId))
                     {
                         $TripIdError = "Trip ID already exists";
                     }
-                else if ($EditId > 0)
-                    {
-                        $db->updateRoute($EditId, $TripId, $StartLocation, $Destination, $BusSelect, $DriverName, $DepartureTime, (int)$TicketPrice);
-                        header("Location: RouteSchedule.php");
-                        exit();
-                    }
                 else
                     {
-                        $db->createRoute($TripId, $StartLocation, $Destination, $BusSelect, $DriverName, $DepartureTime, (int)$TicketPrice);
+                        $BusSelect = $busRow["bus_number"] . " (" . $busRow["bus_type"] . ")";
+                        if ($EditId > 0)
+                            {
+                                $db->updateRoute($EditId, $TripId, $StartLocation, $Destination, $BusSelect, $DriverName, $DepartureTime, (int)$TicketPrice, (int)$BusId);
+                            }
+                        else
+                            {
+                                $db->createRoute($TripId, $StartLocation, $Destination, $BusSelect, $DriverName, $DepartureTime, (int)$TicketPrice, (int)$BusId);
+                            }
                         header("Location: RouteSchedule.php");
                         exit();
                     }

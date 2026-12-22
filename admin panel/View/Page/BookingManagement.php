@@ -60,7 +60,7 @@ require_once __DIR__ . "/../../Controller/BookingController.php";
                             <select name="routeSelect" id="routeSelect" class="form-control">
                                 <option value="">Select Route</option>
                                 <?php foreach ($routes as $routeOpt) { $optVal = $routeOpt["start_location"] . " to " . $routeOpt["destination"]; ?>
-                                <option value="<?php echo htmlspecialchars($optVal); ?>" <?php if ($RouteSelect == $optVal) echo "selected"; ?>><?php echo htmlspecialchars($optVal); ?></option>
+                                <option value="<?php echo $routeOpt["id"]; ?>" <?php if ($RouteId == $routeOpt["id"]) echo "selected"; ?>><?php echo htmlspecialchars($optVal); ?></option>
                                 <?php } ?>
                             </select>
                             <p id="RouteSelectError" class="input-error"><?php echo $RouteSelectError; ?></p>

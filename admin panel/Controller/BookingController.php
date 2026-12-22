@@ -103,6 +103,7 @@ function validateBookingStatus($Status)
 $EditId = 0;
 $BookingId = $PassengerName = $PassengerPhone = $RouteSelect = $SeatNumber = $BookingStatus = "";
 $Fare = "";
+$RouteId = "";
 $Terms = false;
 $BookingIdError = $PassengerNameError = $PassengerPhoneError = $RouteSelectError = $SeatNumberError = $FareError = $BookingStatusError = $TermsError = "";
 $Message = "";
@@ -126,6 +127,7 @@ if (isset($_GET["edit"]))
                 $PassengerName = $row["passenger_name"];
                 $PassengerPhone = $row["passenger_phone"];
                 $RouteSelect = $row["route_select"];
+                $RouteId = $row["route_id"] ?? "";
                 $SeatNumber = $row["seat_number"];
                 $Fare = $row["fare"];
                 $BookingStatus = $row["booking_status"];
@@ -138,7 +140,7 @@ if (($_SERVER["REQUEST_METHOD"] ?? "") == "POST")
         $BookingId = trim($_POST["bookingId"] ?? "");
         $PassengerName = trim($_POST["passengerName"] ?? "");
         $PassengerPhone = trim($_POST["passengerPhone"] ?? "");
-        $RouteSelect = trim($_POST["routeSelect"] ?? "");
+        $RouteId = trim($_POST["routeSelect"] ?? "");
         $SeatNumber = trim($_POST["seatNumber"] ?? "");
         $Fare = trim($_POST["fare"] ?? "");
         $BookingStatus = trim($_POST["bookingStatus"] ?? "");
@@ -147,7 +149,7 @@ if (($_SERVER["REQUEST_METHOD"] ?? "") == "POST")
         $BookingIdError = validateBookingId($BookingId);
         $PassengerNameError = validatePassengerName($PassengerName);
         $PassengerPhoneError = validatePassengerPhone($PassengerPhone);
-        $RouteSelectError = validateRouteSelect($RouteSelect);
+        $RouteSelectError = validateRouteSelect($RouteId);
         $SeatNumberError = validateSeatNumber($SeatNumber);
         $FareError = validateFare($Fare);
         $BookingStatusError = validateBookingStatus($BookingStatus);
@@ -156,19 +158,26 @@ if (($_SERVER["REQUEST_METHOD"] ?? "") == "POST")
         if ($BookingIdError == "" && $PassengerNameError == "" && $PassengerPhoneError == "" && $RouteSelectError == "" && $SeatNumberError == "" && $FareError == "" && $BookingStatusError == "" && $TermsError == "")
             {
                 $db = $db ?? new Database();
-                if ($db->bookingExist($BookingId, $EditId))
+                $routeRow = $db->getRoute((int)$RouteId);
+                if (!$routeRow)
+                    {
+                        $RouteSelectError = "Select an assigned route";
+                    }
+                else if ($db->bookingExist($BookingId, $EditId))
                     {
                         $BookingIdError = "Booking ID already exists";
                     }
-                else if ($EditId > 0)
-                    {
-                        $db->updateBooking($EditId, $BookingId, $PassengerName, $PassengerPhone, $RouteSelect, $SeatNumber, (int)$Fare, $BookingStatus);
-                        header("Location: BookingManagement.php");
-                        exit();
-                    }
                 else
                     {
-                        $db->createBooking($BookingId, $PassengerName, $PassengerPhone, $RouteSelect, $SeatNumber, (int)$Fare, $BookingStatus);
+                        $RouteSelect = $routeRow["start_location"] . " to " . $routeRow["destination"];
+                        if ($EditId > 0)
+                            {
+                                $db->updateBooking($EditId, $BookingId, $PassengerName, $PassengerPhone, $RouteSelect, $SeatNumber, (int)$Fare, $BookingStatus, (int)$RouteId);
+                            }
+                        else
+                            {
+                                $db->createBooking($BookingId, $PassengerName, $PassengerPhone, $RouteSelect, $SeatNumber, (int)$Fare, $BookingStatus, (int)$RouteId);
+                            }
                         header("Location: BookingManagement.php");
                         exit();
                     }
