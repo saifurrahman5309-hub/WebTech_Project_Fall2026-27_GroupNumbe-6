@@ -19,7 +19,7 @@ require_once __DIR__ . "/../../Controller/RouteController.php";
 
     <div class="main-content">
         <div class="admin-nav">
-            <a href="../../index.html" class="nav-home">&larr; Portal Home</a>
+            <a href="../../../index.html" class="nav-home">&larr; Portal Home</a>
             <a href="Dashboard.php">Dashboard</a>
             <a href="BusManagement.php">Bus Fleet</a>
             <a href="RouteSchedule.php" class="active">Routes &amp; Schedules</a>
