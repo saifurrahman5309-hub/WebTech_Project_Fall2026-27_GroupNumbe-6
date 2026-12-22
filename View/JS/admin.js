@@ -12,12 +12,8 @@ document.addEventListener("DOMContentLoaded", function () {
             if (!idOK || !numberOK || !typeOK || !capacityOK || !statusOK || !fitnessOK) {
                 event.preventDefault();
                 showResult(false, "Please correct the errors above.");
-            } else {
-                event.preventDefault();
-                addBusToTable();
-                showResult(true, "Bus added successfully!");
-                busForm.reset();
             }
+            // valid input: submit the form to the server (saved in database)
         });
     }
 
@@ -36,12 +32,8 @@ document.addEventListener("DOMContentLoaded", function () {
             if (!idOK || !startOK || !destOK || !busOK || !driverOK || !depOK || !priceOK || !confirmOK) {
                 event.preventDefault();
                 showResult(false, "Please correct the errors above.");
-            } else {
-                event.preventDefault();
-                addTripToTable();
-                showResult(true, "Route schedule saved successfully!");
-                tripForm.reset();
             }
+            // valid input: submit the form to the server (saved in database)
         });
     }
 
@@ -60,12 +52,8 @@ document.addEventListener("DOMContentLoaded", function () {
             if (!idOK || !nameOK || !phoneOK || !routeOK || !seatOK || !fareOK || !statusOK || !termsOK) {
                 event.preventDefault();
                 showResult(false, "Please correct the errors above.");
-            } else {
-                event.preventDefault();
-                addBookingToTable();
-                showResult(true, "Booking recorded successfully!");
-                bookingForm.reset();
             }
+            // valid input: submit the form to the server (saved in database)
         });
     }
 
@@ -82,12 +70,8 @@ document.addEventListener("DOMContentLoaded", function () {
             if (!idOK || !nameOK || !emailOK || !roleOK || !statusOK || !termsOK) {
                 event.preventDefault();
                 showResult(false, "Please correct the errors above.");
-            } else {
-                event.preventDefault();
-                addUserToTable();
-                showResult(true, "User account saved successfully!");
-                userForm.reset();
             }
+            // valid input: submit the form to the server (saved in database)
         });
     }
 });
