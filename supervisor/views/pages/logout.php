@@ -1,0 +1,1 @@
+<?php require __DIR__.'/../../controller/session.php'; if($_SERVER['REQUEST_METHOD']!=='POST'){http_response_code(405);exit;} csrf(); $_SESSION=[]; session_destroy(); setcookie(session_name(),'',time()-3600,'/'); header('Location: ../../../index.php'); exit;

@@ -1,0 +1,1 @@
+document.getElementById("auth").addEventListener("submit",e=>{if(!e.target.checkValidity()){e.preventDefault();e.target.reportValidity();}});
