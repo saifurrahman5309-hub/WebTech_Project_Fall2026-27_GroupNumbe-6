@@ -30,10 +30,18 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $stmt->bind_param("sssssssdi", $ticketCode, $passengerName, $passengerPhone, $busNumber, $route, $seatNumber, $travelDate, $fare, $agentId);
 
     if ($stmt->execute()) {
+        $agentBookingId = $conn->insert_id;
         $upd = $conn->prepare("UPDATE agent_schedules SET available_seats = GREATEST(available_seats - 1, 0) WHERE bus_number = ?");
         $upd->bind_param("s", $busNumber);
         $upd->execute();
         $upd->close();
+
+        $departureTime = "09:00";
+        foreach (getAllSchedules($conn) as $sch) {
+            if ($sch["bus_number"] === $busNumber) { $departureTime = $sch["departure_time"]; break; }
+        }
+        $syncDb = new Database();
+        $syncDb->syncTicketBookingToAdmin($agentBookingId, $passengerName, $passengerPhone, $route, $seatNumber, $fare, "Confirmed", $busNumber, $departureTime);
 
         $_SESSION["booking_success"] = "Ticket booked successfully! Ticket Code: " . $ticketCode;
     } else {

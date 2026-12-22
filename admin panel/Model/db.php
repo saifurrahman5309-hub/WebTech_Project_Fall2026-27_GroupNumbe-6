@@ -597,7 +597,50 @@ public function getUserById($id) {
         );
         $stmt->bind_param("siisd", $ticket_no, $customer_id, $schedule_id, $seat_no, $fare);
         $ok = $stmt->execute();
+        $ticketId = $this->conn->insert_id;
         $stmt->close();
+        if ($ok) {
+            // Sync into admin bookings (FK bookings.route_id -> admin routes.id)
+            try {
+                $sStmt = $this->conn->prepare("SELECT s.from_city, s.to_city, s.bus_id, b.bus_number, b.bus_type FROM schedules s LEFT JOIN buses b ON b.id = s.bus_id WHERE s.id = ?");
+                $sStmt->bind_param("i", $schedule_id);
+                $sStmt->execute();
+                $sched = $sStmt->get_result()->fetch_assoc();
+                $sStmt->close();
+                $uStmt = $this->conn->prepare("SELECT name, phone FROM users WHERE id = ?");
+                $uStmt->bind_param("i", $customer_id);
+                $uStmt->execute();
+                $custRow = $uStmt->get_result()->fetch_assoc();
+                $uStmt->close();
+                if ($sched) {
+                    $routeId = null;
+                    $rStmt = $this->conn->prepare("SELECT id FROM routes WHERE start_location = ? AND destination = ? AND bus_id <=> ? LIMIT 1");
+                    $rStmt->bind_param("ssi", $sched["from_city"], $sched["to_city"], $sched["bus_id"]);
+                    $rStmt->execute();
+                    $routeRow = $rStmt->get_result()->fetch_assoc();
+                    $rStmt->close();
+                    if ($routeRow) {
+                        $routeId = (int)$routeRow["id"];
+                    } else {
+                        $tripCode = "TRP-9" . str_pad((string)$schedule_id, 2, "0", STR_PAD_LEFT);
+                        $busText = $sched["bus_number"] ? $sched["bus_number"] . " (" . $sched["bus_type"] . ")" : "Customer Portal";
+                        $rIns = $this->conn->prepare("INSERT INTO routes (trip_id, start_location, destination, bus_select, driver_name, departure_time, ticket_price, bus_id) VALUES (?, ?, ?, ?, 'Customer Portal', '09:00', ?, ?)");
+                        $rIns->bind_param("ssssii", $tripCode, $sched["from_city"], $sched["to_city"], $busText, $fare, $sched["bus_id"]);
+                        $rIns->execute();
+                        $routeId = $this->conn->insert_id;
+                        $rIns->close();
+                    }
+                    $bIns = $this->conn->prepare("INSERT INTO bookings (booking_id, passenger_name, passenger_phone, route_select, seat_number, fare, booking_status, route_id) VALUES (?, ?, ?, ?, ?, ?, 'Confirmed', ?)");
+                    $adminBookingId = "BKG-C" . $ticketId;
+                    $routeText = $sched["from_city"] . " to " . $sched["to_city"];
+                    $pName = $custRow["name"] ?? "Customer";
+                    $pPhone = $custRow["phone"] ?? "";
+                    $bIns->bind_param("sssssii", $adminBookingId, $pName, $pPhone, $routeText, $seat_no, $fare, $routeId);
+                    $bIns->execute();
+                    $bIns->close();
+                }
+            } catch (Throwable $e) { error_log($e->getMessage()); }
+        }
         return $ok ? $ticket_no : false;
     }
 
@@ -660,6 +703,28 @@ public function connection() { return $this->conn; }
         $row = $stmt->get_result()->fetch_assoc(); $stmt->close();
         return $row && password_verify($password, $row['password_hash']) ? $row : null;
     }
+    public function syncSupervisorTripToAdmin($tripId, $route, $bus, $departure) {
+        $parts = explode(" - ", $route, 2);
+        $start = trim($parts[0]);
+        $dest = isset($parts[1]) ? trim($parts[1]) : $start;
+        $adminTripId = (strpos($tripId, "TR-") === 0) ? "TRP-" . substr($tripId, 3) : "TRP-S-" . $tripId;
+        $stmt = $this->conn->prepare("SELECT id FROM routes WHERE trip_id = ?");
+        $stmt->bind_param("s", $adminTripId);
+        $stmt->execute();
+        $existing = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+        if ($existing) {
+            $upd = $this->conn->prepare("UPDATE routes SET start_location = ?, destination = ?, bus_select = ?, departure_time = ? WHERE trip_id = ?");
+            $upd->bind_param("sssss", $start, $dest, $bus, $departure, $adminTripId);
+            $upd->execute();
+            $upd->close();
+        } else {
+            $ins = $this->conn->prepare("INSERT INTO routes (trip_id, start_location, destination, bus_select, driver_name, departure_time, ticket_price) VALUES (?, ?, ?, ?, 'Supervisor', ?, 0)");
+            $ins->bind_param("sssss", $adminTripId, $start, $dest, $bus, $departure);
+            $ins->execute();
+            $ins->close();
+        }
+    }
 
 
 // ===== TICKET CHECKER MEMBER =====
@@ -668,6 +733,33 @@ public function connection() { return $this->conn; }
     public function ticketConnection()
     {
         return $this->conn;
+    }
+    public function syncTicketBookingToAdmin($agentBookingId, $passengerName, $passengerPhone, $route, $seat, $fare, $status, $busNumber, $departureTime) {
+        $parts = explode(" to ", $route, 2);
+        $start = trim($parts[0]);
+        $dest = isset($parts[1]) ? trim($parts[1]) : $start;
+        $stmt = $this->conn->prepare("SELECT id FROM routes WHERE start_location = ? AND destination = ? AND bus_id IS NULL LIMIT 1");
+        $stmt->bind_param("ss", $start, $dest);
+        $stmt->execute();
+        $routeRow = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+        if ($routeRow) {
+            $routeId = (int)$routeRow["id"];
+        } else {
+            $tripCode = "TRP-T" . $agentBookingId;
+            $ins = $this->conn->prepare("INSERT INTO routes (trip_id, start_location, destination, bus_select, driver_name, departure_time, ticket_price) VALUES (?, ?, ?, ?, 'Ticket Checker', ?, ?)");
+            $fareInt = (int)$fare;
+            $ins->bind_param("sssssi", $tripCode, $start, $dest, $busNumber, $departureTime, $fareInt);
+            $ins->execute();
+            $routeId = $this->conn->insert_id;
+            $ins->close();
+        }
+        $bIns = $this->conn->prepare("INSERT INTO bookings (booking_id, passenger_name, passenger_phone, route_select, seat_number, fare, booking_status, route_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+        $adminBookingId = "BKG-T" . $agentBookingId;
+        $fareInt = (int)$fare;
+        $bIns->bind_param("sssssisi", $adminBookingId, $passengerName, $passengerPhone, $route, $seat, $fareInt, $status, $routeId);
+        $bIns->execute();
+        $bIns->close();
     }
 }
 
