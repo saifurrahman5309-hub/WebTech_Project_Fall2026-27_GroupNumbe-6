@@ -1,7 +1,6 @@
 <?php
 session_start();
-require_once __DIR__ . "/../model/db.php";
-$conn = ticketDbConnection();
+require_once "../model/agentModel.php";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $username = trim($_POST["username"] ?? "");

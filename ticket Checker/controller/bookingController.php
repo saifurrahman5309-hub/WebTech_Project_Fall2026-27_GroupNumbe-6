@@ -1,7 +1,6 @@
 <?php
 session_start();
-require_once __DIR__ . "/../model/db.php";
-$conn = ticketDbConnection();
+require_once "../model/db.php";
 
 if (!isset($_SESSION["agent_id"])) {
     header("Location: ../views/pages/Login.php");
@@ -26,22 +25,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     $ticketCode = "TKT-" . strtoupper(substr(md5(uniqid(mt_rand(), true)), 0, 6));
 
-    $stmt = $conn->prepare("INSERT INTO agent_bookings (ticket_code, passenger_name, passenger_phone, bus_number, route, seat_number, travel_date, fare, status, agent_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'Confirmed', ?)");
+    $stmt = $conn->prepare("INSERT INTO bookings (ticket_code, passenger_name, passenger_phone, bus_number, route, seat_number, travel_date, fare, status, agent_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'Confirmed', ?)");
     $stmt->bind_param("sssssssdi", $ticketCode, $passengerName, $passengerPhone, $busNumber, $route, $seatNumber, $travelDate, $fare, $agentId);
 
     if ($stmt->execute()) {
-        $agentBookingId = $conn->insert_id;
-        $upd = $conn->prepare("UPDATE agent_schedules SET available_seats = GREATEST(available_seats - 1, 0) WHERE bus_number = ?");
+        $upd = $conn->prepare("UPDATE schedules SET available_seats = GREATEST(available_seats - 1, 0) WHERE bus_number = ?");
         $upd->bind_param("s", $busNumber);
         $upd->execute();
         $upd->close();
-
-        $departureTime = "09:00";
-        foreach (getAllSchedules($conn) as $sch) {
-            if ($sch["bus_number"] === $busNumber) { $departureTime = $sch["departure_time"]; break; }
-        }
-        $syncDb = new Database();
-        $syncDb->syncTicketBookingToAdmin($agentBookingId, $passengerName, $passengerPhone, $route, $seatNumber, $fare, "Confirmed", $busNumber, $departureTime);
 
         $_SESSION["booking_success"] = "Ticket booked successfully! Ticket Code: " . $ticketCode;
     } else {

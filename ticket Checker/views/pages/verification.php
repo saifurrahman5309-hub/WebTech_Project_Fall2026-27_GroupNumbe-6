@@ -1,7 +1,6 @@
 <?php
 session_start();
-require_once __DIR__ . "/../../model/db.php";
-$conn = ticketDbConnection();
+require_once "../../model/agentModel.php";
 
 if (!isset($_SESSION["agent_id"])) {
     header("Location: Login.php");
@@ -23,7 +22,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         if (!$ticket) {
             $error = "No ticket found with code: " . $code;
         } elseif (isset($_POST["mark_verified"]) && $ticket["status"] !== "Verified") {
-            $stmt = $conn->prepare("UPDATE agent_bookings SET status = 'Verified' WHERE ticket_code = ?");
+            $stmt = $conn->prepare("UPDATE bookings SET status = 'Verified' WHERE ticket_code = ?");
             $stmt->bind_param("s", $code);
             $stmt->execute();
             $stmt->close();
